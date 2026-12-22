@@ -462,7 +462,7 @@ function palm(x, y, hgt = 4, lean = 0.1) {
   solids.push({ x1: x - 20, x2: x + 20, y1: y - 20, y2: y + 20 });
 }
 palm(560, 65, 4.2, .12); palm(780, 80, 3.4, -.1); palm(900, 60, 4.6, .05);
-palm(60, 1450, 3.2, .1); palm(-200, 1470, 5, .04); palm(1260, 1300, 4.4, -.08);
+palm(610, 1450, 3.2, .1); palm(-200, 1470, 5, .04); palm(1260, 1300, 4.4, -.08);
 // massif devant la chambre 1
 for (let x = 340; x < 660; x += 40) box(x, x + 26, 1360, 1386, 0, 60 + (x % 80), MAT.leaf);
 
@@ -554,12 +554,15 @@ const hintEl = document.getElementById('hint');
 const btnOver = document.getElementById('mOver'), btnVisit = document.getElementById('mVisit');
 
 const HINTS = {
-  over: '<b>Vue d’ensemble.</b> Faites tourner la maison avec un doigt ou la souris, pincez ou utilisez la molette pour zoomer. Touchez une pièce pour y entrer.',
-  visit: '<b>Visite intérieure.</b> Glissez pour regarder autour de vous. Touchez le sol pour avancer. Sur ordinateur : flèches ou Z Q S D.'
+  over: '<b>Vue d’ensemble.</b> Faites tourner la maison avec un doigt ou la souris, pincez ou utilisez la molette pour zoomer. Touchez une pièce pour y entrer, ou appuyez sur une flèche du clavier pour commencer la visite.',
+  visit: matchMedia('(pointer:fine)').matches
+    ? '<b>Visite intérieure au clavier</b><br>↑ / Z : avancer · ↓ / S : reculer<br>← → : tourner · Q / D : pas de côté<br>Maj : marcher plus vite<br>Souris : cliquez-glissez pour regarder, cliquez le sol pour y aller.'
+    : '<b>Visite intérieure.</b> Glissez pour regarder autour de vous. Touchez le sol pour avancer.'
 };
+const hintSeen = {};
 let hintHidden = false;
-function showHint() { if (hintHidden) return; hintEl.style.display = ''; hintEl.innerHTML = HINTS[mode] + '<br><button type="button">Compris</button>'; hintEl.querySelector('button').onclick = hideHint; }
-function hideHint() { hintHidden = true; hintEl.style.display = 'none'; }
+function showHint() { hintHidden = !!hintSeen[mode]; if (hintHidden) { hintEl.style.display = 'none'; return; } hintEl.style.display = ''; hintEl.innerHTML = HINTS[mode] + '<br><button type="button">Compris</button>'; hintEl.querySelector('button').onclick = hideHint; }
+function hideHint() { hintHidden = true; hintSeen[mode] = true; hintEl.style.display = 'none'; }
 
 function fade(fn) {
   fadeEl.classList.remove('off');
@@ -612,6 +615,8 @@ function blocked(x, y) {
   return false;
 }
 function tryMove(dx, dy) {
+  // coincé dans un obstacle : on laisse sortir
+  if (blocked(fp.x, fp.y)) { fp.x += dx; fp.y += dy; return true; }
   let moved = false;
   if (!blocked(fp.x + dx, fp.y)) { fp.x += dx; moved = true; }
   if (!blocked(fp.x, fp.y + dy)) { fp.y += dy; moved = true; }
@@ -654,6 +659,7 @@ const keys = new Set();
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
   const k = e.key.toLowerCase();
+  if (k === 'shift') { keys.add(k); return; }
   if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'z', 'q', 's', 'd', 'w', 'a'].includes(k)) {
     keys.add(k); e.preventDefault();
     if (mode !== 'visit') goStop(1, true);
@@ -701,7 +707,7 @@ function frame(now) {
     if (turn) { fp.yaw -= turn * 1.8 * dt; fp.tween = null; }
     if (fwd || side) {
       fp.tween = null; fp.walk = null;
-      const sp = 150 * dt;
+      const sp = (keys.has('shift') ? 280 : 150) * dt;
       const fx = -Math.sin(fp.yaw), fy = -Math.cos(fp.yaw);
       tryMove((fx * fwd + Math.cos(fp.yaw) * side) * sp, (fy * fwd - Math.sin(fp.yaw) * side) * sp);
     }
@@ -739,7 +745,7 @@ setTimeout(() => { document.getElementById('load').classList.add('gone'); fadeEl
 // accès direct : /3d/#chambre1
 const h = location.hash.slice(1);
 if (h) { const i = STOPS.findIndex(s => s.room === h); if (i >= 0) setTimeout(() => goStop(i, true), 400); }
-window.__villa = { goStop, setOverview, fp, STOPS };
+window.__villa = { goStop, setOverview, fp, STOPS, blocked };
 </script>
 </body>
 </html>
