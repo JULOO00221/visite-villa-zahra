@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Visite 3D · Villa AICHA</title>
+<meta name="description" content="Visite 3D libre de la villa F6 AICHA (R+1), programme As Salam Sa Keur, KATOS Construction.">
+<meta property="og:title" content="Villa AICHA · Visite 3D libre">
+<meta property="og:image" content="/f6/media/facade.jpg">
+<link rel="icon" href="/f6/media/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#050e26;--navy:#0e1f5b;--panel:rgba(8,20,58,.86);--orange:#f26c0d;--peach:#ffb87a;
+  --fg:#fff;--mist:#c3cbe6;--line:rgba(195,203,230,.22);
+  --font:'Montserrat','Helvetica Neue',Arial,sans-serif;color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--fg);font-family:var(--font);-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+button{font-family:inherit;cursor:pointer}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+.glass{background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line)}
+
+/* barre du haut */
+.top{position:fixed;z-index:5;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;
+  padding:calc(10px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 10px max(12px,env(safe-area-inset-left,0px));
+  background:linear-gradient(180deg,rgba(5,14,38,.85),rgba(5,14,38,0));pointer-events:none}
+.top>*{pointer-events:auto}
+.back{display:flex;align-items:center;gap:8px;text-decoration:none;color:#fff;font-size:13px;font-weight:800;letter-spacing:.06em;padding:9px 12px;border-radius:8px}
+.back svg{width:14px;height:14px;fill:currentColor}
+.title{min-width:0}
+.title .k{font-size:10.5px;font-weight:800;letter-spacing:.26em;color:var(--peach);white-space:nowrap}
+.title .t{font-size:17px;font-weight:900;font-style:italic;letter-spacing:-.01em;white-space:nowrap}
+.modes{margin-left:auto;display:flex;border-radius:9px;padding:3px;gap:3px}
+.modes button{border:0;background:transparent;color:var(--mist);font-size:12.5px;font-weight:800;letter-spacing:.05em;padding:9px 13px;border-radius:7px;white-space:nowrap}
+.modes button[aria-pressed="true"]{background:var(--orange);color:#fff}
+@media (max-width:640px){.title{display:none}.back span{display:none}.modes button{padding:9px 11px;font-size:12px}}
+
+/* étapes */
+.stops{position:fixed;z-index:5;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;
+  padding:0 max(12px,env(safe-area-inset-left,0px));scroll-snap-type:x proximity}
+.stops::-webkit-scrollbar{display:none}
+.stops button{flex:none;scroll-snap-align:start;border-radius:10px;color:#fff;font-size:12.5px;font-weight:700;padding:9px 13px;text-align:left;line-height:1.2}
+.stops button small{display:block;color:var(--peach);font-size:10.5px;font-weight:800;letter-spacing:.08em;margin-top:2px}
+.stops button[aria-current="true"]{background:var(--orange);border-color:var(--orange)}
+.stops button[aria-current="true"] small{color:#fff}
+@media (min-width:900px){.stops{right:236px}}
+
+/* plan */
+.map{position:fixed;z-index:5;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(72px + env(safe-area-inset-bottom,0px));width:212px;border-radius:12px;padding:10px 10px 8px}
+.map .h{display:flex;align-items:center;justify-content:space-between;font-size:10.5px;font-weight:800;letter-spacing:.2em;color:var(--peach);margin-bottom:6px}
+.map .h button{border:0;background:transparent;color:var(--mist);font-size:11px;font-weight:700;padding:2px 4px}
+.map svg{display:block;width:100%;height:auto}
+.map .room{fill:rgba(195,203,230,.13);stroke:none;cursor:pointer;transition:fill .15s}
+.map .room:hover{fill:rgba(242,108,13,.35)}
+.map .room.on{fill:rgba(242,108,13,.55)}
+.map .ext{fill:rgba(160,190,120,.12)}
+.map text{fill:#fff;font-size:44px;font-weight:700;pointer-events:none;text-anchor:middle}
+.map.small svg{display:none}
+@media (max-width:640px){.map{width:150px;bottom:calc(66px + env(safe-area-inset-bottom,0px))}.map text{font-size:58px}}
+
+/* pastille pièce + aide */
+.here{position:fixed;z-index:4;left:50%;top:calc(70px + env(safe-area-inset-top,0px));transform:translateX(-50%);border-radius:999px;padding:8px 16px;font-size:13px;font-weight:800;white-space:nowrap;transition:opacity .25s}
+.here b{color:var(--peach);font-weight:800;margin-left:6px}
+.hint{position:fixed;z-index:4;left:max(12px,env(safe-area-inset-left,0px));top:calc(70px + env(safe-area-inset-top,0px));max-width:270px;border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.45;color:#e7ebf7;font-weight:600}
+.hint b{color:#fff}
+.hint button{margin-top:8px;border:0;background:rgba(195,203,230,.16);color:#fff;font-weight:700;font-size:12px;padding:6px 10px;border-radius:6px}
+@media (max-width:640px){.hint{top:auto;bottom:calc(128px + env(safe-area-inset-bottom,0px));max-width:calc(100% - 186px)}}
+.note{position:fixed;z-index:3;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(64px + env(safe-area-inset-bottom,0px));font-size:10.5px;font-weight:600;color:rgba(255,255,255,.7);text-shadow:0 1px 3px rgba(0,0,0,.6)}
+@media (max-width:640px){.note{display:none}}
+
+/* étiquettes 3D */
+#labels{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.lab{position:absolute;left:0;top:0;transform:translate(-50%,-50%);background:rgba(5,14,38,.82);border:1px solid var(--line);border-radius:8px;padding:5px 9px;text-align:center;white-space:nowrap;
+  font-size:12px;font-weight:800;pointer-events:auto;cursor:pointer;will-change:transform}
+.lab span{display:block;font-size:11px;color:var(--peach);font-weight:700}
+.lab.out span{color:#b9d79a}
+.lab:hover{border-color:var(--orange)}
+@media (max-width:640px){.lab{font-size:10.5px;padding:3px 7px}.lab span{font-size:9.5px}}
+
+#fade{position:fixed;inset:0;z-index:9;background:var(--ink);opacity:1;pointer-events:none;transition:opacity .35s}
+#fade.off{opacity:0}
+.load{position:fixed;inset:0;z-index:10;display:grid;place-items:center;text-align:center;font-weight:800;letter-spacing:.2em;font-size:12px;color:var(--peach);transition:opacity .4s}
+.load.gone{opacity:0;pointer-events:none}
+.err{position:fixed;inset:0;z-index:11;display:none;place-items:center;text-align:center;padding:24px;background:var(--ink)}
+.err a{color:var(--orange)}
+.levels{position:fixed;z-index:5;right:max(12px,env(safe-area-inset-right,0px));top:calc(64px + env(safe-area-inset-top,0px));display:flex;border-radius:9px;padding:3px;gap:3px}
+.levels button{border:0;background:transparent;color:var(--mist);font-size:12px;font-weight:800;letter-spacing:.05em;padding:8px 12px;border-radius:7px}
+.levels button[aria-pressed="true"]{background:#fff;color:var(--navy)}
+@media (max-width:640px){.here{top:calc(112px + env(safe-area-inset-top,0px))}}
+</style>
+<script type="importmap">
+{"imports":{"three":"/3d/vendor/three.module.min.js"}}
+</script>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="Maquette 3D de la villa AICHA"></canvas>
+<div id="labels" aria-hidden="true"></div>
+
+<div class="top">
+  <a class="back glass" href="/f6/"><svg viewBox="0 0 24 24"><path d="M15.4 5.4 14 4l-8 8 8 8 1.4-1.4L8.8 12z"/></svg><span>Villa AICHA</span></a>
+  <div class="title"><div class="k">AS SALAM SA KEUR · F6 · R+1</div><div class="t">Visite 3D libre</div></div>
+  <div class="modes glass" role="group" aria-label="Mode de visite">
+    <button id="mOver" aria-pressed="true">Vue d’ensemble</button>
+    <button id="mVisit" aria-pressed="false">Visite intérieure</button>
+  </div>
+</div>
+
+<div class="levels glass" id="levels" role="group" aria-label="Niveau affiché"><button data-v="maison" aria-pressed="false">Maison</button><button data-v="rdc" aria-pressed="true">RDC</button><button data-v="etage" aria-pressed="false">Étage</button></div>
+<div class="here glass" id="here" style="opacity:0"></div>
+<div class="hint glass" id="hint"></div>
+
+<div class="map glass" id="map">
+  <div class="h">PLAN <button id="mapToggle" aria-label="Réduire le plan">Réduire</button></div>
+  <svg id="plan" viewBox="-40 -30 1065 1570" aria-label="Plan de la villa, touchez une pièce pour y aller"></svg>
+</div>
+
+<nav class="stops" id="stops" aria-label="Aller à une pièce"></nav>
+<div class="note">Maquette indicative réalisée d’après le plan du programme · non contractuelle</div>
+
+<div id="fade"></div>
+<div class="load" id="load">CHARGEMENT DE LA MAQUETTE…</div>
+<div class="err" id="err"><div><b>Votre navigateur n’affiche pas la 3D.</b><br><br>Essayez avec Chrome ou Safari à jour, ou <a href="/f6/#visite">regardez la visite vidéo</a>.</div></div>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>
